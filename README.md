@@ -4,7 +4,10 @@
 
 四套配色 · 纯前端 · 零构建 · 断网可跑 · 手机电脑自适应
 
-**在线体验**：https://starlit-christmas-tree-06570.app.workbuddy.host/?sharecode=NKEYVJI2RH
+**在线体验**：https://wangxj26.github.io/starlit-christmas-tree/
+
+> 备用地址：https://starlit-christmas-tree-06570.app.workbuddy.host/?sharecode=NKEYVJI2RH
+> （同一份静态站点，两种发布方式）
 
 ![选择页](预览-选择页.png)
 
