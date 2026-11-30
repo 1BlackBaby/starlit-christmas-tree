@@ -4,7 +4,10 @@
 
 纯前端 · 零构建 · 断网可跑 · 手机电脑自适应
 
-**在线体验** <https://wangxj26.github.io/starlit-christmas-tree/>
+**在线体验** <https://starlit-christmas-tree-06570.app.workbuddy.host/?sharecode=NKEYVJI2RH>
+
+> GitHub Pages 镜像（国内访问 github.io 通常不稳定，优先用上面这个）：
+> <https://wangxj26.github.io/starlit-christmas-tree/>
 
 ![版本选择页](预览-选择页.png)
 
