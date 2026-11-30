@@ -388,3 +388,39 @@ vendor/mediapipe/                    vision_bundle.mjs + wasm/{simd,nosimd}
 
 **体积**：vendor 共 27MB，其中 mediapipe wasm 17MB（simd 8.3 + nosimd 8.2）。
 wasm 只在用户点击「授权摄像头」后才加载，不影响首屏；保留 nosimd 是为了老设备兜底。
+
+---
+
+## 十四、iOS 微信打开只有黑屏（2026-12-01）
+
+**现象**：iOS 用户在微信内置浏览器打开，标题、按钮、返回链接都正常，
+但三维画面一片黑；右下角那个摄像头预览框是个空的圆角矩形。
+
+**判断依据**：界面来自普通 `<script>`，三维画面与摄像头取帧都来自 `type="module"`。
+空掉的摄像头框说明 `getUserMedia` 成功了（否则该框 opacity 为 0 不会显示），
+但没有任何一帧被画上去 —— 所以**模块脚本压根没执行**，而不是 WebGL 画不出来。
+
+**根因**：`importmap` 需要 Safari 16.4+（2023 年 3 月）。微信 iOS 用的是系统 WKWebView，
+跟随系统 WebKit 版本。低于 16.4 的机器不认 importmap，于是
+`import * as THREE from 'three'` 里的裸说明符 `three` 无法解析，
+整个模块加载失败，`window.startThreeEngine` 从未被定义。
+
+**修法（彻底去掉 importmap）**：
+
+1. 四个页面的 `<script type="importmap">` 全部删除，模块导入改为相对路径；
+2. addon 内部的 `} from 'three';` 也改成 `} from '../../core/three.module.js';`
+   （共 8 个文件）—— 否则父页面改好了，addon 自己仍会解析失败；
+3. MediaPipe 由静态导入改为 `initMediaPipeModule` 内的动态 `await import(...)`，
+   手势库挂了不影响观赏；
+4. `startThreeEngine` 包 try/catch，异常时显示可读错误而不是白屏；
+5. 加了一个 8 秒看门狗：若 `window.startThreeEngine` 始终未出现，
+   提示"系统或微信版本过旧，建议用 Safari 或升级"。
+
+**为什么不用降级 three**：r160 仍保留 WebGL1 回退
+（`contextNames = [ 'webgl2', 'webgl', 'experimental-webgl' ]`），
+老系统能自动降级；本项目自定义着色器也刻意写成 GLSL ES 1.00 风格
+（`attribute` / `varying` / `gl_FragColor`），WebGL1 下同样可编译。
+
+**教训**：`importmap` 看起来很现代，但它的兼容性边界（iOS 16.4）比
+ES Module 本身（iOS 11）窄得多。面向国内移动端、尤其是微信/QQ 内置浏览器时，
+宁可用相对路径，不要用裸说明符。

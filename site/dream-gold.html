@@ -121,15 +121,6 @@
     </style>
     <style>@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('./vendor/fonts/cinzel.woff2') format('woff2');}</style>
 
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "./vendor/three/core/three.module.js",
-                "three/addons/": "./vendor/three/addons/",
-                "@mediapipe/tasks-vision": "./vendor/mediapipe/vision_bundle.mjs"
-            }
-        }
-    </script>
 <style>#diag:empty{display:none;}</style>
 <style>
 /* ===== 移动端适配 ===== */
@@ -367,13 +358,12 @@ h1 { word-break: break-word; }
     </script>
 
     <script type="module">
-        import * as THREE from 'three';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-        import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+        import * as THREE from './vendor/three/core/three.module.js';
+        import { EffectComposer } from './vendor/three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from './vendor/three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from './vendor/three/addons/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from './vendor/three/addons/postprocessing/OutputPass.js';
+        import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironment.js';
 
         // ==========================================
         // PART 1: FIREWORKS（金 / 霞粉 / 丁香紫 / 银白）
@@ -542,12 +532,30 @@ h1 { word-break: break-word; }
         let handLandmarker, video, webcamCanvas, webcamCtx;
         let raycaster = new THREE.Raycaster(); let mouse = new THREE.Vector2();
 
+
+        function showFatal(e) {
+            var msg = String(e && e.message ? e.message : e);
+            var d = document.createElement('div');
+            d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
+            d.innerHTML = '<div style="max-width:560px;padding:28px 30px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.95);color:#a99f8d;font-size:14px;line-height:1.9">'
+                + '<div style="color:#f3e6cd;font-size:19px;margin-bottom:12px">三维引擎启动失败</div>'
+                + '<p>这通常是浏览器不支持 WebGL 或系统版本过旧。</p>'
+                + '<p style="color:#7d7466;font-size:12.5px;word-break:break-all">' + msg + '</p>'
+                + '</div>';
+            document.body.appendChild(d);
+        }
+
         window.startThreeEngine = function () {
+            try {
             initThree();
             createSceneContent();
             resizeFireworks();
             setupInteraction();
             animate();
+            } catch (e) {
+                window.__threeFailed = String(e && e.message ? e.message : e);
+                showFatal(e);
+            }
         };
 
         window.addPhotosToRunningScene = function (photos) {
@@ -1311,6 +1319,18 @@ h1 { word-break: break-word; }
         });
 
         window.initMediaPipeModule = async function (existingStream) {
+            // 手势库按需加载：万一它加载失败，圣诞树照常渲染，只是没有手势
+            let FilesetResolver, HandLandmarker;
+            try {
+                const MP = await import('./vendor/mediapipe/vision_bundle.mjs');
+                FilesetResolver = MP.FilesetResolver;
+                HandLandmarker = MP.HandLandmarker;
+            } catch (e) {
+                DIAG.model = '手势库加载失败（不影响观赏）';
+                DIAG.err = String(e && e.message ? e.message : e);
+                updateDiag();
+                return;
+            }
             video = document.getElementById('webcam');
             webcamCanvas = document.getElementById('webcam-preview');
             webcamCtx = webcamCanvas.getContext('2d');
@@ -1538,6 +1558,31 @@ h1 { word-break: break-word; }
                 });
             });
         })();
+    </script>
+    <!-- 3D 模块看门狗：老系统不支持 ES Module / importmap 时会静默失败，这里兜底提示 -->
+    <script>
+    (function () {
+        var shown = null, ticks = 0;
+        var timer = setInterval(function () {
+            ticks++;
+            if (window.startThreeEngine || window.__threeFailed) {
+                if (shown) { shown.remove(); shown = null; }
+                clearInterval(timer);
+                return;
+            }
+            if (ticks >= 16 && !shown) {
+                shown = document.createElement('div');
+                shown.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
+                shown.innerHTML = '<div style="max-width:520px;padding:30px 32px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.94);color:#a99f8d;font-size:14px;line-height:1.95">'
+                    + '<div style="color:#f3e6cd;font-size:19px;margin-bottom:14px">三维引擎没有启动</div>'
+                    + '<p>页面已经加载，但浏览器没能运行 3D 模块。最常见的原因是<b style="color:#e8d9bd">系统或微信版本过旧</b>，不支持 ES Module 或 WebGL。</p>'
+                    + '<p>建议：<b style="color:#e8d9bd">用 Safari 打开这个网址</b>，或把 iOS 升到 15 以上、微信更新到最新版。</p>'
+                    + '<p style="color:#7d7466;font-size:12.5px;margin-bottom:0">如果仍然不行，请截图发我，我按机型再适配。</p>'
+                    + '</div>';
+                document.body.appendChild(shown);
+            }
+        }, 500);
+    })();
     </script>
 </body>
 
