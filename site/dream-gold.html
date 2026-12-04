@@ -1,22 +1,52 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120807'/%3E%3Cpath d='M16 4l3.2 7.6L27 12.6l-5.8 5.1 1.8 8.1L16 21.4l-6.9 4.4 1.8-8.1L4.9 12.6l7.8-1z' fill='%23ffe6a3'/%3E%3C/svg%3E">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120807'/%3E%3Cpath d='M16 4l3.2 7.6L27 12.6l-5.8 5.1 1.8 8.1L16 21.4l-6.9 4.4 1.8-8.1L4.9 12.6l7.8-1z' fill='%23ffe6a3'/%3E%3C/svg%3E">
     <title>梦幻圣诞树 · 鎏金</title>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #0d0703; font-family: 'Times New Roman', serif; user-select: none; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0d0703;
+            font-family: 'Times New Roman', serif;
+            user-select: none;
+        }
 
         /* 1. Scene Layers */
-        #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
-        #fireworks-canvas { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #fireworks-canvas {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
 
         /* 2. UI Layer (Title) */
         #ui-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 5; pointer-events: none;
-            display: flex; flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
             align-items: center;
             padding-top: 4.5vh;
             box-sizing: border-box;
@@ -24,11 +54,15 @@
         }
 
         h1 {
-            color: #fff6e2; font-size: min(7.4vw, 52px); margin: 0; font-weight: 400;
+            color: #fff6e2;
+            font-size: min(7.4vw, 52px);
+            margin: 0;
+            font-weight: 400;
             letter-spacing: 7px;
             text-shadow: 0 0 30px rgba(255, 226, 160, 0.62), 0 0 96px rgba(255, 176, 70, 0.40);
             background-image: linear-gradient(to bottom, #fffdf4 0%, #ffe3a2 42%, #f7bd5c 72%, #e09a35 100%);
-            background-clip: text; -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-family: 'Cinzel', 'Times New Roman', serif;
             opacity: 0.95;
@@ -39,10 +73,17 @@
 
         /* 3. Overlay Screens */
         .fullscreen-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             background: rgba(13, 7, 3, 0.94);
             z-index: 100;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             color: #f0dcae;
             transition: opacity 0.8s ease;
             backdrop-filter: blur(12px);
@@ -50,7 +91,8 @@
 
         /* Setup Box */
         .setup-container {
-            width: 90%; max-width: 400px;
+            width: 90%;
+            max-width: 400px;
             padding: 30px;
             border: 1px solid rgba(240, 200, 130, 0.34);
             background: rgba(26, 15, 6, 0.74);
@@ -58,128 +100,288 @@
             text-align: center;
             box-shadow: 0 0 80px rgba(255, 190, 110, 0.14), inset 0 0 46px rgba(255, 214, 150, 0.05);
         }
-        .setup-group { margin-bottom: 20px; text-align: left; }
-        .setup-label { display: block; margin-bottom: 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #c0a988; }
+
+        .setup-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .setup-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #c0a988;
+        }
+
         .setup-input {
-            width: 100%; padding: 10px; background: rgba(255,255,255,0.05);
-            border: 1px solid #5c4a35; color: #fff; font-family: inherit; box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #5c4a35;
+            color: #fff;
+            font-family: inherit;
+            box-sizing: border-box;
             border-radius: 6px;
         }
-        .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; width: 100%; }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
         .file-btn {
-            border: 1px solid rgba(240, 200, 130, 0.50); color: #f5d9a4; background: transparent;
-            padding: 12px; width: 100%; cursor: pointer; transition: 0.3s;
-            text-transform: uppercase; font-size: 12px; letter-spacing: 1px;
+            border: 1px solid rgba(240, 200, 130, 0.50);
+            color: #f5d9a4;
+            background: transparent;
+            padding: 12px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
             border-radius: 6px;
         }
-        .file-btn:hover { background: rgba(240, 210, 150, 0.10); }
-        .file-btn.selected { background: rgba(245, 200, 120, 0.88); color: #1c1105; }
+
+        .file-btn:hover {
+            background: rgba(240, 210, 150, 0.10);
+        }
+
+        .file-btn.selected {
+            background: rgba(245, 200, 120, 0.88);
+            color: #1c1105;
+        }
 
         .action-btn {
-            background: linear-gradient(to bottom, #fff6dc, #f2c76f 55%, #dfa040); color: #241505; border: none;
+            background: linear-gradient(to bottom, #fff6dc, #f2c76f 55%, #dfa040);
+            color: #241505;
+            border: none;
             padding: 15px 40px;
-            font-size: 15px; letter-spacing: 3px; text-transform: uppercase;
-            cursor: pointer; margin-top: 20px; font-weight: bold;
+            font-size: 15px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
             box-shadow: 0 0 38px rgba(255, 200, 110, 0.42);
             transition: transform 0.2s, box-shadow 0.2s;
             border-radius: 8px;
         }
-        .action-btn:hover { box-shadow: 0 0 66px rgba(255, 200, 110, 0.72); }
-        .action-btn:active { transform: scale(0.95); }
 
-        #init-btn { display: none; margin-top: 30px; }
+        .action-btn:hover {
+            box-shadow: 0 0 66px rgba(255, 200, 110, 0.72);
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        #init-btn {
+            display: none;
+            margin-top: 30px;
+        }
 
         /* Webcam hidden */
         #webcam-wrapper {
-            position: absolute; bottom: 20px; right: 20px; width: 100px; height: 75px;
-            opacity: 0; pointer-events: none; z-index: 50;
-            border: 1px solid rgba(255,255,255,0.2);
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 75px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            border: 1px solid rgba(255, 255, 255, 0.2);
             transition: opacity 0.5s;
-            border-radius: 6px; overflow: hidden;
+            border-radius: 6px;
+            overflow: hidden;
         }
 
-        .spinner { width: 40px; height: 40px; border: 2px solid rgba(240, 200, 130, 0.18); border-top: 2px solid #f5c966; border-radius: 50%; animation: spin 1s infinite linear; margin-bottom: 20px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .loader-text { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #b09a7a; text-align: center; line-height: 1.7; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(240, 200, 130, 0.18);
+            border-top: 2px solid #f5c966;
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #b09a7a;
+            text-align: center;
+            line-height: 1.7;
+        }
+
         /* 手势诊断面板，按 D 键可隐藏 */
         #diag {
-            position: fixed; left: 14px; top: 14px; z-index: 70;
+            position: fixed;
+            left: 14px;
+            top: 14px;
+            z-index: 70;
             font: 11px/1.75 Consolas, "Microsoft YaHei", monospace;
-            color: #f0dcb4; background: rgba(22, 13, 6, .58);
+            color: #f0dcb4;
+            background: rgba(22, 13, 6, .58);
             border: 1px solid rgba(240, 190, 120, .22);
-            padding: 9px 12px; border-radius: 8px;
-            pointer-events: none; white-space: pre;
+            padding: 9px 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            white-space: pre;
         }
+
         /* 入场淡入：纯 CSS 自动结束，即使脚本报错也不会把画面永远盖住 */
         #fade-in {
-            position: fixed; inset: 0; background: #0d0703; z-index: 300;
-            opacity: 1; pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: #0d0703;
+            z-index: 300;
+            opacity: 1;
+            pointer-events: none;
             animation: fadeAway 1.5s ease 0.2s forwards;
         }
-        @keyframes fadeAway { to { opacity: 0; visibility: hidden; } }
-        #fade-in.gone { opacity: 0; visibility: hidden; transition: opacity 0.4s; animation: none; }
-    </style>
-    <style>@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('./vendor/fonts/cinzel.woff2') format('woff2');}</style>
 
-<style>#diag:empty{display:none;}</style>
-<style>
-/* ===== 移动端适配 ===== */
-h1 { word-break: break-word; }
-#canvas-container, #fireworks-canvas, #ui-layer { height: 100vh; height: 100dvh; }
-@media (max-width: 640px) {
-    h1 { font-size: min(9.2vw, 34px) !important; letter-spacing: 3px !important; padding: 0 14px !important; }
-    .setup-container { padding: 22px 18px !important; max-height: 86vh; max-height: 86dvh; overflow-y: auto; }
-    .fullscreen-overlay { padding: 12px; }
-    #back-menu { left: 10px; bottom: 10px; font-size: 11px; padding: 6px 10px; }
-    #diag { font-size: 10px; left: 8px; top: 8px; padding: 7px 9px; line-height: 1.6; }
-    #webcam-wrapper { width: 74px; height: 56px; bottom: 12px; right: 12px; }
-}
-</style>
+        @keyframes fadeAway {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        #fade-in.gone {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            animation: none;
+        }
+    </style>
+    <style>
+        @font-face {
+            font-family: 'Cinzel';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url('./vendor/fonts/cinzel.woff2') format('woff2');
+        }
+    </style>
+
+    <style>
+        #diag:empty {
+            display: none;
+        }
+    </style>
+    <style>
+        /* ===== 移动端适配 ===== */
+        h1 {
+            word-break: break-word;
+        }
+
+        #canvas-container,
+        #fireworks-canvas,
+        #ui-layer {
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: min(9.2vw, 34px) !important;
+                letter-spacing: 3px !important;
+                padding: 0 14px !important;
+            }
+
+            .setup-container {
+                padding: 22px 18px !important;
+                max-height: 86vh;
+                max-height: 86dvh;
+                overflow-y: auto;
+            }
+
+            .fullscreen-overlay {
+                padding: 12px;
+            }
+
+            #back-menu {
+                left: 10px;
+                bottom: 10px;
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+
+            #diag {
+                font-size: 10px;
+                left: 8px;
+                top: 8px;
+                padding: 7px 9px;
+                line-height: 1.6;
+            }
+
+            #webcam-wrapper {
+                width: 74px;
+                height: 56px;
+                bottom: 12px;
+                right: 12px;
+            }
+        }
+    </style>
 </head>
+
 <body>
     <script>
-    /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
-       页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
-    (function () {
-        if (location.protocol !== 'file:') return;
-        var d = document.createElement('div');
-        d.id = 'file-guard';
-        d.innerHTML =
-            '<div class="fg-box">' +
-              '<div class="fg-tag">请通过网址访问</div>' +
-              '<h2>这个页面不能直接双击打开</h2>' +
-              '<p>浏览器出于安全限制，不允许从磁盘直接打开本地网页（<code>file://</code>）' +
-              '去加载 3D 模块与摄像头。<b>页面本身没有损坏。</b></p>' +
-              '<ol>' +
+        /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
+           页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
+        (function () {
+            if (location.protocol !== 'file:') return;
+            var d = document.createElement('div');
+            d.id = 'file-guard';
+            d.innerHTML =
+                '<div class="fg-box">' +
+                '<div class="fg-tag">请通过网址访问</div>' +
+                '<h2>这个页面不能直接双击打开</h2>' +
+                '<p>浏览器出于安全限制，不允许从磁盘直接打开本地网页（<code>file://</code>）' +
+                '去加载 3D 模块与摄像头。<b>页面本身没有损坏。</b></p>' +
+                '<ol>' +
                 '<li><b>已经发布成网站：</b>回到网站首页，从那里的链接进入</li>' +
                 '<li><b>在本机测试：</b>打开 <code>site</code> 文件夹双击 <code>start.bat</code>，' +
-                    '再访问 <code>http://127.0.0.1:8777</code></li>' +
-              '</ol>' +
-              '<p class="fg-note">本机启动后会多一个黑色窗口，那是本地服务器，别关；看完再关掉它。</p>' +
-            '</div>';
-        var css = document.createElement('style');
-        css.textContent = ''
-            + '#file-guard{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;'
-            + 'justify-content:center;background:#08090f;padding:24px;'
-            + 'font-family:"Microsoft YaHei",system-ui,sans-serif;}'
-            + '#file-guard .fg-box{max-width:520px;padding:34px 36px;border-radius:16px;'
-            + 'border:1px solid rgba(240,200,130,.28);background:rgba(22,16,10,.92);'
-            + 'box-shadow:0 0 80px rgba(240,180,90,.10);}'
-            + '#file-guard .fg-tag{display:inline-block;font-size:11px;letter-spacing:2px;'
-            + 'color:#e0b571;border:1px solid rgba(224,181,113,.4);border-radius:999px;'
-            + 'padding:4px 10px;margin-bottom:16px;}'
-            + '#file-guard h2{margin:0 0 14px;font-size:22px;font-weight:400;'
-            + 'letter-spacing:2px;color:#f3e6cd;}'
-            + '#file-guard p{margin:0 0 16px;font-size:14px;line-height:1.9;color:#a99f8d;}'
-            + '#file-guard b{color:#e8d9bd;}'
-            + '#file-guard ol{margin:0 0 16px;padding-left:22px;font-size:14px;'
-            + 'line-height:2.1;color:#c8bda8;}'
-            + '#file-guard code{font-family:Consolas,monospace;font-size:13px;color:#f0c063;'
-            + 'background:rgba(240,192,99,.10);padding:2px 6px;border-radius:4px;}'
-            + '#file-guard .fg-note{font-size:12.5px;color:#7d7466;margin-bottom:0;}';
-        document.body.appendChild(css);
-        document.body.appendChild(d);
-    })();
+                '再访问 <code>http://127.0.0.1:8777</code></li>' +
+                '</ol>' +
+                '<p class="fg-note">本机启动后会多一个黑色窗口，那是本地服务器，别关；看完再关掉它。</p>' +
+                '</div>';
+            var css = document.createElement('style');
+            css.textContent = ''
+                + '#file-guard{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;'
+                + 'justify-content:center;background:#08090f;padding:24px;'
+                + 'font-family:"Microsoft YaHei",system-ui,sans-serif;}'
+                + '#file-guard .fg-box{max-width:520px;padding:34px 36px;border-radius:16px;'
+                + 'border:1px solid rgba(240,200,130,.28);background:rgba(22,16,10,.92);'
+                + 'box-shadow:0 0 80px rgba(240,180,90,.10);}'
+                + '#file-guard .fg-tag{display:inline-block;font-size:11px;letter-spacing:2px;'
+                + 'color:#e0b571;border:1px solid rgba(224,181,113,.4);border-radius:999px;'
+                + 'padding:4px 10px;margin-bottom:16px;}'
+                + '#file-guard h2{margin:0 0 14px;font-size:22px;font-weight:400;'
+                + 'letter-spacing:2px;color:#f3e6cd;}'
+                + '#file-guard p{margin:0 0 16px;font-size:14px;line-height:1.9;color:#a99f8d;}'
+                + '#file-guard b{color:#e8d9bd;}'
+                + '#file-guard ol{margin:0 0 16px;padding-left:22px;font-size:14px;'
+                + 'line-height:2.1;color:#c8bda8;}'
+                + '#file-guard code{font-family:Consolas,monospace;font-size:13px;color:#f0c063;'
+                + 'background:rgba(240,192,99,.10);padding:2px 6px;border-radius:4px;}'
+                + '#file-guard .fg-note{font-size:12.5px;color:#7d7466;margin-bottom:0;}';
+            document.body.appendChild(css);
+            document.body.appendChild(d);
+        })();
     </script>
 
     <div id="fade-in"></div>
@@ -198,22 +400,27 @@ h1 { word-break: break-word; }
 
             <div class="setup-group">
                 <label class="setup-label">祝福语</label>
-                <input type="text" id="greeting-input" class="setup-input" placeholder="Merry Christmas" value="Merry Christmas" maxlength="25">
+                <input type="text" id="greeting-input" class="setup-input" placeholder="Merry Christmas"
+                    value="Merry Christmas" maxlength="25">
             </div>
 
             <div class="setup-group">
                 <label class="setup-label">添加照片（可多选）</label>
                 <div class="file-input-wrapper">
-                    <button class="file-btn" id="photo-btn" onclick="document.getElementById('photo-input').click()">选择图片</button>
-                    <input type="file" id="photo-input" multiple accept="image/*" style="display: none;" onchange="handleSetupFiles(this, 'photo-btn')">
+                    <button class="file-btn" id="photo-btn"
+                        onclick="document.getElementById('photo-input').click()">选择图片</button>
+                    <input type="file" id="photo-input" multiple accept="image/*" style="display: none;"
+                        onchange="handleSetupFiles(this, 'photo-btn')">
                 </div>
             </div>
 
             <div class="setup-group">
                 <label class="setup-label">背景音乐</label>
                 <div class="file-input-wrapper">
-                    <button class="file-btn" id="music-btn" onclick="document.getElementById('music-input').click()">选择音频</button>
-                    <input type="file" id="music-input" accept="audio/*" style="display: none;" onchange="handleSetupFiles(this, 'music-btn')">
+                    <button class="file-btn" id="music-btn"
+                        onclick="document.getElementById('music-input').click()">选择音频</button>
+                    <input type="file" id="music-input" accept="audio/*" style="display: none;"
+                        onchange="handleSetupFiles(this, 'music-btn')">
                 </div>
             </div>
 
@@ -394,7 +601,7 @@ h1 { word-break: break-word; }
             { name: 'crimson', r: 232, g: 74, b: 62 }
         ];
 
-        class Smoke { constructor(x, y) { this.x = x; this.y = y; this.vx = random(-0.25, 0.25) * fwScale * SPEED_MOD; this.vy = random(-0.15, 0.15) * fwScale * SPEED_MOD; this.size = random(20, 45) * fwScale; this.growth = random(0.15, 0.3) * fwScale * SPEED_MOD; this.life = random(60, 100) / SPEED_MOD; this.maxLife = this.life; this.alphaStart = random(0.15, 0.3); } update() { this.x += this.vx; this.y += this.vy; this.size += this.growth; this.life--; return this.life > 0; } draw() { const progress = this.life / this.maxLife; const currentAlpha = this.alphaStart * Math.pow(progress, 2.0); if (currentAlpha > 0.005) { fwCtx.save(); fwCtx.globalCompositeOperation = 'source-over'; fwCtx.globalAlpha = currentAlpha; const drawSize = this.size * 2; fwCtx.drawImage(smokeCanvas, this.x - drawSize/2, this.y - drawSize/2, drawSize, drawSize); fwCtx.restore(); } } }
+        class Smoke { constructor(x, y) { this.x = x; this.y = y; this.vx = random(-0.25, 0.25) * fwScale * SPEED_MOD; this.vy = random(-0.15, 0.15) * fwScale * SPEED_MOD; this.size = random(20, 45) * fwScale; this.growth = random(0.15, 0.3) * fwScale * SPEED_MOD; this.life = random(60, 100) / SPEED_MOD; this.maxLife = this.life; this.alphaStart = random(0.15, 0.3); } update() { this.x += this.vx; this.y += this.vy; this.size += this.growth; this.life--; return this.life > 0; } draw() { const progress = this.life / this.maxLife; const currentAlpha = this.alphaStart * Math.pow(progress, 2.0); if (currentAlpha > 0.005) { fwCtx.save(); fwCtx.globalCompositeOperation = 'source-over'; fwCtx.globalAlpha = currentAlpha; const drawSize = this.size * 2; fwCtx.drawImage(smokeCanvas, this.x - drawSize / 2, this.y - drawSize / 2, drawSize, drawSize); fwCtx.restore(); } } }
 
         class Spark { constructor(x, y, vx, vy, isGlitter = false) { this.x = x; this.y = y; this.isGlitter = isGlitter; if (isGlitter) { this.vx = (vx * 0.1 + random(-0.5, 0.5) * fwScale) * SPEED_MOD; this.vy = (vy * 0.1 + random(-0.5, 0.5) * fwScale) * SPEED_MOD; this.friction = 0.92; this.gravity = 0.015 * fwScale * SPEED_MOD; this.life = random(60, 100) / SPEED_MOD; this.maxLife = this.life; this.size = random(1, 2.5) * fwScale; this.flickerSpeed = random(0.3, 0.6) * SPEED_MOD; } else { this.vx = (vx * 0.3 + random(-1.5, 1.5) * fwScale) * SPEED_MOD; this.vy = (vy * 0.3 + random(-1.5, 1.5) * fwScale) * SPEED_MOD; this.friction = 0.96; this.gravity = 0.06 * fwScale * SPEED_MOD; this.life = random(40, 80) / SPEED_MOD; this.maxLife = this.life; this.size = random(1, 3) * fwScale; this.flickerSpeed = random(0.1, 0.3) * SPEED_MOD; } this.flickerOffset = random(0, 100); } update() { this.vx *= this.friction; this.vy *= this.friction; this.vy += this.gravity; this.x += this.vx; this.y += this.vy; this.life -= 1; return this.life > 0; } draw() { const flicker = Math.abs(Math.sin(this.life * this.flickerSpeed + this.flickerOffset)); const baseAlpha = this.life / this.maxLife; const finalAlpha = baseAlpha * (0.3 + flicker * 0.7); fwCtx.fillStyle = `rgba(255, 246, 224, ${finalAlpha})`; fwCtx.beginPath(); fwCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2); fwCtx.fill(); } }
 
@@ -432,7 +639,7 @@ h1 { word-break: break-word; }
                 fwCtx.stroke();
                 if (progress > 0.05) {
                     const s = this.width * 2.6;
-                    fwCtx.drawImage(glowCanvas, this.x - s/2, this.y - s/2, s, s);
+                    fwCtx.drawImage(glowCanvas, this.x - s / 2, this.y - s / 2, s, s);
                 }
             }
         }
@@ -454,16 +661,16 @@ h1 { word-break: break-word; }
                     this.isDead = true;
                     if (this.type === 'willow') explodeWillow(this.x, this.y, this.depthScale);
                     else if (this.type === 'comet') explodeComet(this.x, this.y);
-                    for (let i = 0; i < 6; i++) smokes.push(new Smoke(this.x + random(-10,10), this.y + random(-10,10)));
+                    for (let i = 0; i < 6; i++) smokes.push(new Smoke(this.x + random(-10, 10), this.y + random(-10, 10)));
                 }
                 return !this.isDead;
             }
             draw() {
                 const size = 6 * fwScale * this.depthScale;
-                fwCtx.drawImage(glowCanvas, this.x - size, this.y - size, size*2, size*2);
-                fwCtx.beginPath(); fwCtx.moveTo(this.x, this.y); fwCtx.lineTo(this.x - this.vx*2.5, this.y - this.vy*2.5);
+                fwCtx.drawImage(glowCanvas, this.x - size, this.y - size, size * 2, size * 2);
+                fwCtx.beginPath(); fwCtx.moveTo(this.x, this.y); fwCtx.lineTo(this.x - this.vx * 2.5, this.y - this.vy * 2.5);
                 fwCtx.lineCap = 'round'; fwCtx.strokeStyle = 'rgba(255, 214, 160, 0.28)'; fwCtx.lineWidth = 8 * fwScale; fwCtx.stroke();
-                fwCtx.beginPath(); fwCtx.moveTo(this.x, this.y); fwCtx.lineTo(this.x - this.vx*2.5, this.y - this.vy*2.5);
+                fwCtx.beginPath(); fwCtx.moveTo(this.x, this.y); fwCtx.lineTo(this.x - this.vx * 2.5, this.y - this.vy * 2.5);
                 fwCtx.strokeStyle = 'rgba(255, 252, 235, 0.95)'; fwCtx.lineWidth = 3 * fwScale; fwCtx.stroke();
             }
         }
@@ -477,7 +684,7 @@ h1 { word-break: break-word; }
                 particles.push(new WillowParticle(x, y, angle, speed, color, depthScale));
             }
         }
-        function explodeComet(x, y) { for (let k = 0; k < 15; k++) { const ang = random(0, Math.PI * 2); const spd = random(2, 8) * fwScale; particles.push(new Spark(x, y, Math.cos(ang)*spd, Math.sin(ang)*spd, true)); } }
+        function explodeComet(x, y) { for (let k = 0; k < 15; k++) { const ang = random(0, Math.PI * 2); const spd = random(2, 8) * fwScale; particles.push(new Spark(x, y, Math.cos(ang) * spd, Math.sin(ang) * spd, true)); } }
         function resizeFireworks() { fwWidth = fwCanvas.width = window.innerWidth; fwHeight = fwCanvas.height = window.innerHeight; fwScale = Math.min(fwWidth, fwHeight) / 900; }
 
         function triggerChapter3Fireworks() {
@@ -491,15 +698,15 @@ h1 { word-break: break-word; }
             }
             setTimeout(() => {
                 for (let i = 0; i < 6; i++) {
-                    const x = (i < 3) ? (fwWidth * 0.15 + i*30*fwScale) : (fwWidth * 0.85 - (i-3)*30*fwScale);
+                    const x = (i < 3) ? (fwWidth * 0.15 + i * 30 * fwScale) : (fwWidth * 0.85 - (i - 3) * 30 * fwScale);
                     const tx = x + (i < 3 ? 50 : -50) * fwScale;
-                    setTimeout(() => { particles.push(new Shell(x, fwHeight, tx, fwHeight*0.6, 'comet', 0.8)); }, i * 150);
+                    setTimeout(() => { particles.push(new Shell(x, fwHeight, tx, fwHeight * 0.6, 'comet', 0.8)); }, i * 150);
                 }
             }, 1200);
             setTimeout(() => {
                 for (let i = 0; i < 3; i++) {
                     const x = cx + (i - 1) * 200 * fwScale;
-                    setTimeout(() => { particles.push(new Shell(x, fwHeight, x, fwHeight*0.3, 'willow', 1.0)); }, i * 300);
+                    setTimeout(() => { particles.push(new Shell(x, fwHeight, x, fwHeight * 0.3, 'willow', 1.0)); }, i * 300);
                 }
             }, 2000);
         }
@@ -547,11 +754,11 @@ h1 { word-break: break-word; }
 
         window.startThreeEngine = function () {
             try {
-            initThree();
-            createSceneContent();
-            resizeFireworks();
-            setupInteraction();
-            animate();
+                initThree();
+                createSceneContent();
+                resizeFireworks();
+                setupInteraction();
+                animate();
             } catch (e) {
                 window.__threeFailed = String(e && e.message ? e.message : e);
                 showFatal(e);
@@ -572,7 +779,7 @@ h1 { word-break: break-word; }
             const c = document.createElement('canvas');
             c.width = c.height = size;
             const ctx = c.getContext('2d');
-            const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+            const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
             stops.forEach(s => g.addColorStop(s[0], s[1]));
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, size, size);
@@ -630,13 +837,13 @@ h1 { word-break: break-word; }
                     const th = Math.random() * Math.PI * 2;
                     const ph = Math.acos(2 * Math.random() - 1);
                     const r = L.radius * (0.85 + Math.random() * 0.15);
-                    pos[i*3]   = r * Math.sin(ph) * Math.cos(th);
-                    pos[i*3+1] = r * Math.cos(ph);
-                    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+                    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+                    pos[i * 3 + 1] = r * Math.cos(ph);
+                    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
                     // 地平线以下不要太亮
-                    if (pos[i*3+1] < -40) pos[i*3+1] *= 0.2;
+                    if (pos[i * 3 + 1] < -40) pos[i * 3 + 1] *= 0.2;
                     const c = palette[Math.floor(Math.random() * palette.length)];
-                    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+                    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
                 }
                 geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
                 geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -756,15 +963,26 @@ h1 { word-break: break-word; }
                 const dly = new Float32Array(count);
 
                 // 梦幻配色：绿是骨架，白/金是闪光，紫粉只做点缀
+                // const PAL = {
+                //     deep: 0x3d2a10,
+                //     pine: 0x8f6218,
+                //     mid:  0xc98f2c,
+                //     glow: 0xffdf9c,
+                //     warm: 0xfffdf2,
+                //     gold: 0xffc247,
+                //     violet: 0xd8352c,
+                //     rose: 0xff9a6e
+                // };
+
                 const PAL = {
-                    deep: 0x3d2a10,
-                    pine: 0x8f6218,
-                    mid:  0xc98f2c,
-                    glow: 0xffdf9c,
-                    warm: 0xfffdf2,
-                    gold: 0xffc247,
-                    violet: 0xd8352c,
-                    rose: 0xff9a6e
+                    deep: 0x75364c,
+                    pine: 0xb76578,
+                    mid: 0xe99aaa,
+                    glow: 0xffd3c5,
+                    warm: 0xfff4e8,
+                    gold: 0xffc96b,
+                    violet: 0xe681a2,
+                    rose: 0xffa8bf
                 };
 
                 const pickColor = (nearSurface) => {
@@ -807,17 +1025,17 @@ h1 { word-break: break-word; }
                     const r = rMax * shellF + frond;
                     const a = Math.random() * Math.PI * 2;
 
-                    pos[i*3]   = Math.cos(a) * r;
-                    pos[i*3+1] = y - frond * 0.62 + (Math.random() - 0.5) * 0.22;
-                    pos[i*3+2] = Math.sin(a) * r;
+                    pos[i * 3] = Math.cos(a) * r;
+                    pos[i * 3 + 1] = y - frond * 0.62 + (Math.random() - 0.5) * 0.22;
+                    pos[i * 3 + 2] = Math.sin(a) * r;
 
                     // 散开目标：中心密、边缘疏的松散星云
                     const rr = 7 + Math.pow(Math.random(), 1.55) * 21;
                     const th = Math.random() * Math.PI * 2;
                     const ph = Math.acos(2 * Math.random() - 1);
-                    sca[i*3]   = rr * Math.sin(ph) * Math.cos(th);
-                    sca[i*3+1] = rr * Math.cos(ph) * 0.74 + 2;
-                    sca[i*3+2] = rr * Math.sin(ph) * Math.sin(th);
+                    sca[i * 3] = rr * Math.sin(ph) * Math.cos(th);
+                    sca[i * 3 + 1] = rr * Math.cos(ph) * 0.74 + 2;
+                    sca[i * 3 + 2] = rr * Math.sin(ph) * Math.sin(th);
 
                     // 尺寸：细碎光点为主，极少数是大颗闪光
                     let s;
@@ -836,7 +1054,7 @@ h1 { word-break: break-word; }
                     siz[i] = s;
 
                     const c3 = new THREE.Color(c);
-                    col[i*3] = c3.r; col[i*3+1] = c3.g; col[i*3+2] = c3.b;
+                    col[i * 3] = c3.r; col[i * 3 + 1] = c3.g; col[i * 3 + 2] = c3.b;
 
                     pha[i] = Math.random();
                     dly[i] = Math.random() * 0.5;
@@ -928,8 +1146,10 @@ h1 { word-break: break-word; }
             const geo = new THREE.SphereGeometry(1, 16, 12);
 
             const matRed = new THREE.MeshStandardMaterial({
-                color: 0xc4182a, metalness: 0.92, roughness: 0.12,
-                emissive: 0x2a0204, emissiveIntensity: 0.35,
+                // color: 0xc4182a, metalness: 0.92, roughness: 0.12,
+                // emissive: 0x2a0204, emissiveIntensity: 0.35,
+                color: 0xe88ba3, metalness: 0.92, roughness: 0.12,
+                emissive: 0x321018, emissiveIntensity: 0.35,
                 transparent: true, opacity: 1, envMapIntensity: 1.6
             });
             const matGold = new THREE.MeshStandardMaterial({
@@ -992,7 +1212,7 @@ h1 { word-break: break-word; }
             const dpos = new Float32Array(dots * 3);
             for (let i = 0; i < dots; i++) {
                 const p = curve.getPoint(i / (dots - 1));
-                dpos[i*3] = p.x; dpos[i*3+1] = p.y; dpos[i*3+2] = p.z;
+                dpos[i * 3] = p.x; dpos[i * 3 + 1] = p.y; dpos[i * 3 + 2] = p.z;
             }
             const dGeo = new THREE.BufferGeometry();
             dGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
@@ -1177,7 +1397,7 @@ h1 { word-break: break-word; }
             const group = new THREE.Group();
             group.add(frame);
             group.add(photo);
-            group.rotation.set(Math.random()*6, Math.random()*6, Math.random()*6);
+            group.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
             mainGroup.add(group);
             particleSystem.push(new Particle(group, 'PHOTO', false));
             photoGroups.push(group);
@@ -1193,19 +1413,19 @@ h1 { word-break: break-word; }
 
                 const h = CONFIG.particles.treeHeight;
                 let t = Math.pow(Math.random(), 1.5);
-                const y = (t * h) - h/2;
+                const y = (t * h) - h / 2;
                 let rMax = CONFIG.particles.treeRadius * (1.0 - t);
                 if (rMax < 0.5) rMax = 0.5;
                 const r = rMax * (0.2 + 0.8 * Math.sqrt(Math.random()));
                 const angle = t * 60 * Math.PI + Math.random() * Math.PI * 2;
-                this.posTree.set(Math.cos(angle)*r, y, Math.sin(angle)*r);
+                this.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
 
                 let rScatter = 10 + Math.random() * 15;
                 const theta = Math.random() * Math.PI * 2;
                 const phi = Math.acos(2 * Math.random() - 1);
                 this.posScatter.set(rScatter * Math.sin(phi) * Math.cos(theta), rScatter * Math.sin(phi) * Math.sin(theta), rScatter * Math.cos(phi));
                 const spinMult = 8.0;
-                this.spinSpeed = new THREE.Vector3((Math.random()-0.5) * spinMult, (Math.random()-0.5) * spinMult, (Math.random()-0.5) * spinMult);
+                this.spinSpeed = new THREE.Vector3((Math.random() - 0.5) * spinMult, (Math.random() - 0.5) * spinMult, (Math.random() - 0.5) * spinMult);
             }
 
             update(dt, mode, focusTargetMesh) {
@@ -1338,7 +1558,7 @@ h1 { word-break: break-word; }
 
             video.srcObject = existingStream;
             video.muted = true;
-            video.play().catch(function () {});
+            video.play().catch(function () { });
             video.addEventListener("loadeddata", startPredict);
             if (video.readyState >= 2) startPredict();
 
@@ -1485,9 +1705,9 @@ h1 { word-break: break-word; }
                 const pos = snowSystem.geometry.attributes.position.array;
                 const vel = snowSystem.geometry.userData.vel;
                 for (let i = 0; i < CONFIG.snow.count; i++) {
-                    pos[i*3+1] += vel[i*3+1] * dt * 4.2;
-                    pos[i*3] += Math.sin(t * 0.5 + i) * 0.014;
-                    if (pos[i*3+1] < -22) pos[i*3+1] = 42;
+                    pos[i * 3 + 1] += vel[i * 3 + 1] * dt * 4.2;
+                    pos[i * 3] += Math.sin(t * 0.5 + i) * 0.014;
+                    if (pos[i * 3 + 1] < -22) pos[i * 3 + 1] = 42;
                 }
                 snowSystem.geometry.attributes.position.needsUpdate = true;
             }
@@ -1529,20 +1749,32 @@ h1 { word-break: break-word; }
             composer.render();
         }
     </script>
-<!-- 统一入口：返回版本选择 + H 键沉浸模式 -->
+    <!-- 统一入口：返回版本选择 + H 键沉浸模式 -->
     <a id="back-menu" href="./">← 换个版本</a>
     <style>
         #back-menu {
-            position: fixed; left: 16px; bottom: 14px; z-index: 210;
-            font: 12px/1 "Microsoft YaHei", sans-serif; letter-spacing: 1px;
-            color: rgba(255,255,255,0.42); text-decoration: none;
-            padding: 7px 13px; border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.12);
-            background: rgba(0,0,0,0.34);
-            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+            position: fixed;
+            left: 16px;
+            bottom: 14px;
+            z-index: 210;
+            font: 12px/1 "Microsoft YaHei", sans-serif;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.42);
+            text-decoration: none;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(0, 0, 0, 0.34);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
             transition: color .25s, border-color .25s, background .25s;
         }
-        #back-menu:hover { color: #fff; border-color: rgba(255,255,255,0.42); background: rgba(0,0,0,0.62); }
+
+        #back-menu:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(0, 0, 0, 0.62);
+        }
     </style>
     <script>
         /* H 键：隐藏/显示全部界面元素（沉浸模式） */
@@ -1561,28 +1793,28 @@ h1 { word-break: break-word; }
     </script>
     <!-- 3D 模块看门狗：老系统不支持 ES Module / importmap 时会静默失败，这里兜底提示 -->
     <script>
-    (function () {
-        var shown = null, ticks = 0;
-        var timer = setInterval(function () {
-            ticks++;
-            if (window.startThreeEngine || window.__threeFailed) {
-                if (shown) { shown.remove(); shown = null; }
-                clearInterval(timer);
-                return;
-            }
-            if (ticks >= 16 && !shown) {
-                shown = document.createElement('div');
-                shown.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
-                shown.innerHTML = '<div style="max-width:520px;padding:30px 32px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.94);color:#a99f8d;font-size:14px;line-height:1.95">'
-                    + '<div style="color:#f3e6cd;font-size:19px;margin-bottom:14px">三维引擎没有启动</div>'
-                    + '<p>页面已经加载，但浏览器没能运行 3D 模块。最常见的原因是<b style="color:#e8d9bd">系统或微信版本过旧</b>，不支持 ES Module 或 WebGL。</p>'
-                    + '<p>建议：<b style="color:#e8d9bd">用 Safari 打开这个网址</b>，或把 iOS 升到 15 以上、微信更新到最新版。</p>'
-                    + '<p style="color:#7d7466;font-size:12.5px;margin-bottom:0">如果仍然不行，请截图发我，我按机型再适配。</p>'
-                    + '</div>';
-                document.body.appendChild(shown);
-            }
-        }, 500);
-    })();
+        (function () {
+            var shown = null, ticks = 0;
+            var timer = setInterval(function () {
+                ticks++;
+                if (window.startThreeEngine || window.__threeFailed) {
+                    if (shown) { shown.remove(); shown = null; }
+                    clearInterval(timer);
+                    return;
+                }
+                if (ticks >= 16 && !shown) {
+                    shown = document.createElement('div');
+                    shown.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
+                    shown.innerHTML = '<div style="max-width:520px;padding:30px 32px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.94);color:#a99f8d;font-size:14px;line-height:1.95">'
+                        + '<div style="color:#f3e6cd;font-size:19px;margin-bottom:14px">三维引擎没有启动</div>'
+                        + '<p>页面已经加载，但浏览器没能运行 3D 模块。最常见的原因是<b style="color:#e8d9bd">系统或微信版本过旧</b>，不支持 ES Module 或 WebGL。</p>'
+                        + '<p>建议：<b style="color:#e8d9bd">用 Safari 打开这个网址</b>，或把 iOS 升到 15 以上、微信更新到最新版。</p>'
+                        + '<p style="color:#7d7466;font-size:12.5px;margin-bottom:0">如果仍然不行，请截图发我，我按机型再适配。</p>'
+                        + '</div>';
+                    document.body.appendChild(shown);
+                }
+            }, 500);
+        })();
     </script>
 </body>
 
